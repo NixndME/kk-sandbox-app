@@ -23,7 +23,7 @@ type Config struct {
 
 // Load reads initial settings from process environment and optional env-file.
 func Load() *Config {
-	return &Config{
+	c := &Config{
 		addr:      envOr("ADDR", ":8080"),
 		apiKey:    os.Getenv("APP_API_KEY"),
 		dbPath:    envOr("DB_PATH", ""),
@@ -31,6 +31,10 @@ func Load() *Config {
 		envFile:   os.Getenv("KEYKAAV_ENV_FILE"),
 		startedAt: time.Now().UTC(),
 	}
+	if c.envFile != "" {
+		_ = c.Reload()
+	}
+	return c
 }
 
 func envOr(k, fallback string) string {
