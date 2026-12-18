@@ -7,6 +7,7 @@ import (
 
 	"github.com/NixndME/kk-sandbox-app/internal/auth"
 	"github.com/NixndME/kk-sandbox-app/internal/config"
+	"github.com/NixndME/kk-sandbox-app/internal/notes"
 	"github.com/NixndME/kk-sandbox-app/internal/store"
 )
 
@@ -14,6 +15,7 @@ import (
 type Server struct {
 	Cfg      *config.Config
 	Tasks    *store.TaskStore
+	Notes    *notes.Store
 	Auth     *auth.Guard
 	Draining atomic.Bool
 	Requests atomic.Int64
@@ -23,6 +25,7 @@ func NewServer(cfg *config.Config, tasks *store.TaskStore) *Server {
 	return &Server{
 		Cfg:   cfg,
 		Tasks: tasks,
+		Notes: notes.NewStore(),
 		Auth:  auth.NewGuard(cfg),
 	}
 }
@@ -47,6 +50,10 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetTask)))
 	mux.Handle("PUT /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleUpdateTask)))
 	mux.Handle("DELETE /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleDeleteTask)))
+	mux.Handle("GET /api/notes", s.Auth.Require(http.HandlerFunc(s.handleListNotes)))
+	mux.Handle("POST /api/notes", s.Auth.Require(http.HandlerFunc(s.handleCreateNote)))
+	mux.Handle("GET /api/notes/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetNote)))
+	mux.Handle("DELETE /api/notes/{id}", s.Auth.Require(http.HandlerFunc(s.handleDeleteNote)))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
