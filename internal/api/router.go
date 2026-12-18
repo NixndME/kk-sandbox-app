@@ -82,7 +82,7 @@ func (s *Server) handleGreet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleVersion(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{"version": "1.0.0", "service": "kk-sandbox-app"})
+	writeJSON(w, http.StatusOK, map[string]string{"version": ServiceVersion, "service": "kk-sandbox-app"})
 }
 
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
