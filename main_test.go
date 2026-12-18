@@ -57,3 +57,22 @@ func TestVersion(t *testing.T) {
 		t.Fatalf("unexpected body: %+v", body)
 	}
 }
+
+func TestStatus(t *testing.T) {
+	req := httptest.NewRequest("GET", "/status", nil)
+	rec := httptest.NewRecorder()
+	NewMux().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if got := rec.Header().Get("X-Sandbox-Team"); got != "core" {
+		t.Fatalf("X-Sandbox-Team = %q, want core", got)
+	}
+	var body StatusResponse
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !body.Ready {
+		t.Fatalf("ready = false, want true")
+	}
+}
