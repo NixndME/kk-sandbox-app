@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: kk-sandbox-app API
+  version: 1.0.0
+  description: Sandbox Go microservice managed by Keykaav runtime secret delivery.
+paths:
+  /healthz:
+    get: { summary: Liveness check }
+  /readyz:
+    get: { summary: Readiness check (503 while draining) }
+  /status:
+    get: { summary: Service diagnostics and non-secret key fingerprint }
+  /metrics:
+    get: { summary: Runtime telemetry counters }
+  /api/tasks:
+    get: { summary: List and filter tasks }
+    post: { summary: Create a task }
+  /api/tasks/{id}:
+    get: { summary: Fetch task }
+    put: { summary: Update task }
+    delete: { summary: Delete task }
+  /api/notes:
+    get: { summary: List notes }
+    post: { summary: Create note }
+  /api/search:
+    get: { summary: Unified search across tasks and notes }
+  /api/export:
+    get: { summary: Bulk export in JSON or CSV }
