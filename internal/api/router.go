@@ -7,6 +7,7 @@ import (
 
 	"github.com/NixndME/kk-sandbox-app/internal/auth"
 	"github.com/NixndME/kk-sandbox-app/internal/config"
+	"github.com/NixndME/kk-sandbox-app/internal/middleware"
 	"github.com/NixndME/kk-sandbox-app/internal/notes"
 	"github.com/NixndME/kk-sandbox-app/internal/store"
 )
@@ -17,6 +18,7 @@ type Server struct {
 	Tasks    *store.TaskStore
 	Notes    *notes.Store
 	Auth     *auth.Guard
+	Limiter  *middleware.RateLimiter
 	Draining atomic.Bool
 	Requests atomic.Int64
 }
@@ -26,7 +28,8 @@ func NewServer(cfg *config.Config, tasks *store.TaskStore) *Server {
 		Cfg:   cfg,
 		Tasks: tasks,
 		Notes: notes.NewStore(),
-		Auth:  auth.NewGuard(cfg),
+		Auth:    auth.NewGuard(cfg),
+		Limiter: middleware.NewRateLimiter(50, 100),
 	}
 }
 
@@ -36,12 +39,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /greet", s.handleGreet)
 	mux.HandleFunc("GET /version", s.handleVersion)
 	mux.HandleFunc("GET /status", s.handleStatus)
+	mux.HandleFunc("GET /readyz", s.handleReadyz)
 	s.registerAPIRoutes(mux)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.Requests.Add(1)
-		w.Header().Set("X-Sandbox-Team", "core")
 		mux.ServeHTTP(w, r)
 	})
+	return middleware.SecurityHeaders("")(middleware.RequestLogger(nil)(s.Limiter.Wrap(base)))
 }
 
 func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
