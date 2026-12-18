@@ -60,6 +60,7 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/notes/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetNote)))
 	mux.Handle("DELETE /api/notes/{id}", s.Auth.Require(http.HandlerFunc(s.handleDeleteNote)))
 	mux.Handle("GET /api/search", s.Auth.Require(http.HandlerFunc(s.handleSearch)))
+	mux.Handle("GET /api/export", s.Auth.Require(http.HandlerFunc(s.handleExport)))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
