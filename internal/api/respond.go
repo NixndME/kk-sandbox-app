@@ -8,9 +8,6 @@ import (
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Sandbox-Team", "core")
-	if w.Header().Get("Cache-Control") == "" {
-		w.Header().Set("Cache-Control", "public, max-age=300")
-	}
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
