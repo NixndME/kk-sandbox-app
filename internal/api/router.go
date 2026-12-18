@@ -1,0 +1,76 @@
+package api
+
+import (
+	"net/http"
+	"sync/atomic"
+	"time"
+
+	"github.com/NixndME/kk-sandbox-app/internal/auth"
+	"github.com/NixndME/kk-sandbox-app/internal/config"
+	"github.com/NixndME/kk-sandbox-app/internal/store"
+)
+
+// Server wires all HTTP endpoints for kk-sandbox-app.
+type Server struct {
+	Cfg      *config.Config
+	Tasks    *store.TaskStore
+	Auth     *auth.Guard
+	Draining atomic.Bool
+	Requests atomic.Int64
+}
+
+func NewServer(cfg *config.Config, tasks *store.TaskStore) *Server {
+	return &Server{
+		Cfg:   cfg,
+		Tasks: tasks,
+		Auth:  auth.NewGuard(cfg),
+	}
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", s.handleHealthz)
+	mux.HandleFunc("GET /greet", s.handleGreet)
+	mux.HandleFunc("GET /version", s.handleVersion)
+	mux.HandleFunc("GET /status", s.handleStatus)
+	s.registerAPIRoutes(mux)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.Requests.Add(1)
+		w.Header().Set("X-Sandbox-Team", "core")
+		mux.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
+	// API routes registered here
+}
+
+func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{
+		"status":  "ok",
+		"service": "kk-sandbox-app",
+		"time":    time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
+func (s *Server) handleGreet(w http.ResponseWriter, r *http.Request) {
+	name := r.URL.Query().Get("name")
+	if name == "" {
+		name = "world"
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "Hello, " + name + "!"})
+}
+
+func (s *Server) handleVersion(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"version": "1.0.0", "service": "kk-sandbox-app"})
+}
+
+func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ready":           !s.Draining.Load(),
+		"uptime_seconds":  s.Cfg.UptimeSeconds(),
+		"reload_count":    s.Cfg.ReloadCount(),
+		"key_fingerprint": s.Cfg.KeyFingerprint(),
+	})
+}
