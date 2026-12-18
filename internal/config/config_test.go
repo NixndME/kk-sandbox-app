@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -36,4 +37,24 @@ func TestLoadAndReloadEnvFile(t *testing.T) {
 	if cfg.ReloadCount() < 2 {
 		t.Fatalf("expected reload count >= 2, got %d", cfg.ReloadCount())
 	}
+}
+
+func TestConcurrentConfigReadsAndReloads(t *testing.T) {
+	cfg := Load()
+	cfg.SetAPIKey("initial")
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 100; j++ {
+				_ = cfg.APIKey()
+				_ = cfg.KeyFingerprint()
+			}
+		}()
+	}
+	for j := 0; j < 50; j++ {
+		cfg.SetAPIKey("rotated")
+	}
+	wg.Wait()
 }
