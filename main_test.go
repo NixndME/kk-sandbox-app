@@ -38,3 +38,22 @@ func TestGreet(t *testing.T) {
 		t.Fatalf("message = %q, want Hello, Keykaav!", got.Message)
 	}
 }
+
+func TestVersion(t *testing.T) {
+	req := httptest.NewRequest("GET", "/version", nil)
+	rec := httptest.NewRecorder()
+	NewMux().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if got := rec.Header().Get("X-Sandbox-Team"); got != "core" {
+		t.Fatalf("X-Sandbox-Team = %q, want core", got)
+	}
+	var body VersionResponse
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if body.Version != "1.0.0" || body.Service != "kk-sandbox-app" {
+		t.Fatalf("unexpected body: %+v", body)
+	}
+}
