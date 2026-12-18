@@ -10,10 +10,25 @@ import (
 
 func (s *Server) handleListTasks(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	due := strings.TrimSpace(q.Get("due_before"))
+	if !validDueDate(due) {
+		writeError(w, http.StatusBadRequest, "due_before must be YYYY-MM-DD")
+		return
+	}
+	prio := strings.TrimSpace(q.Get("priority"))
+	if !validPriority(prio) {
+		writeError(w, http.StatusBadRequest, "priority must be low, medium, or high")
+		return
+	}
+	st := strings.TrimSpace(q.Get("status"))
+	if !validStatus(st) {
+		writeError(w, http.StatusBadRequest, "status must be open, in_progress, or done")
+		return
+	}
 	list := s.Tasks.List(store.TaskFilter{
-		Status:    q.Get("status"),
-		Priority:  q.Get("priority"),
-		DueBefore: q.Get("due_before"),
+		Status:    st,
+		Priority:  prio,
+		DueBefore: due,
 		Query:     q.Get("q"),
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"tasks": list, "count": len(list)})
@@ -34,8 +49,12 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "title is required")
 		return
 	}
-	if in.Priority != "" && in.Priority != "low" && in.Priority != "medium" && in.Priority != "high" {
+	if !validPriority(in.Priority) {
 		writeError(w, http.StatusBadRequest, "priority must be low, medium, or high")
+		return
+	}
+	if !validDueDate(strings.TrimSpace(in.DueDate)) {
+		writeError(w, http.StatusBadRequest, "due_date must be YYYY-MM-DD")
 		return
 	}
 	t, err := s.Tasks.Create(store.Task{
