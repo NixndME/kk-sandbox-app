@@ -23,6 +23,10 @@ type VersionResponse struct {
 	Service string `json:"service"`
 }
 
+type StatusResponse struct {
+	Ready bool `json:"ready"`
+}
+
 func NewMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -50,6 +54,11 @@ func NewMux() *http.ServeMux {
 			Version: "1.0.0",
 			Service: "kk-sandbox-app",
 		})
+	})
+	mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Sandbox-Team", "core")
+		_ = json.NewEncoder(w).Encode(StatusResponse{Ready: true})
 	})
 	return mux
 }
