@@ -44,6 +44,9 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/tasks", s.Auth.Require(http.HandlerFunc(s.handleListTasks)))
 	mux.Handle("POST /api/tasks", s.Auth.Require(http.HandlerFunc(s.handleCreateTask)))
+	mux.Handle("GET /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetTask)))
+	mux.Handle("PUT /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleUpdateTask)))
+	mux.Handle("DELETE /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleDeleteTask)))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
