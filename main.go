@@ -64,6 +64,7 @@ func NewMuxWithConfig(cfg *config.Config) *http.ServeMux {
 	mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Sandbox-Team", "core")
+		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(StatusResponse{
 			Ready:          true,
 			UptimeSeconds:  cfg.UptimeSeconds(),
