@@ -1,41 +1,17 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
-
-	"internal/store"
-	"internal/notes"
 )
 
-type Server struct {
-	Tasks *store.Tasks
-	Notes *notes.Notes
-}
-
 func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
-	tasks := s.Tasks.List()
-	totalTasks := len(tasks)
-	completedTasks := 0
-
+	tasks := s.Tasks.All()
+	completed := 0
 	for _, task := range tasks {
-		if task.Done {
-			completedTasks++
+		if task.Status == "done" {
+			completed++
 		}
 	}
-
-	totalNotes := len(s.Notes.All())
-
-	stats := struct {
-		TotalTasks    int `json:"total_tasks"`
-		CompletedTasks int `json:"completed_tasks"`
-		TotalNotes    int `json:"total_notes"`
-	}{
-		TotalTasks:    totalTasks,
-		CompletedTasks: completedTasks,
-		TotalNotes:    totalNotes,
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(stats)
+	totalNotes := s.Notes.Count()
+	writeJSON(w, http.StatusOK, map[string]int{"total_tasks": len(tasks), "completed_tasks": completed, "total_notes": totalNotes})
 }
