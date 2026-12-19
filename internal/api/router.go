@@ -25,9 +25,9 @@ type Server struct {
 
 func NewServer(cfg *config.Config, tasks *store.TaskStore) *Server {
 	return &Server{
-		Cfg:   cfg,
-		Tasks: tasks,
-		Notes: notes.NewStore(),
+		Cfg:     cfg,
+		Tasks:   tasks,
+		Notes:   notes.NewStore(),
 		Auth:    auth.NewGuard(cfg),
 		Limiter: middleware.NewRateLimiter(50, 100),
 	}
@@ -64,6 +64,7 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/search", s.Auth.Require(http.HandlerFunc(s.handleSearch)))
 	mux.Handle("GET /api/export", s.Auth.Require(http.HandlerFunc(s.handleExport)))
 	mux.Handle("GET /api/stats", s.Auth.Require(http.HandlerFunc(s.handleStats)))
+	mux.Handle("GET /api/priorities", s.Auth.Require(http.HandlerFunc(s.handlePriorities)))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
