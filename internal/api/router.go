@@ -67,8 +67,8 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/priorities", s.Auth.Require(http.HandlerFunc(s.handlePriorities)))
 	mux.Handle("GET /api/ping", s.Auth.Require(http.HandlerFunc(s.handlePing)))
 	mux.Handle("GET /api/tasks/owners", s.Auth.Require(http.HandlerFunc(s.handleTaskOwners)))
+	mux.Handle("GET /api/info", s.Auth.Require(http.HandlerFunc(s.handleInfo)))
 }
-
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{
 		"status":  "ok",
