@@ -22,7 +22,9 @@ func TestSearchAcrossTasksAndNotes(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("search = %d", rec.Code)
 	}
-	var res struct{ Total int `json:"total"` }
+	var res struct {
+		Total int `json:"total"`
+	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &res)
 	if res.Total != 2 {
 		t.Fatalf("total = %d, want 2", res.Total)

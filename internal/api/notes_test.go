@@ -18,7 +18,9 @@ func TestNotesAPIEndpoints(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("POST /api/notes = %d", rec.Code)
 	}
-	var created struct{ ID string `json:"id"` }
+	var created struct {
+		ID string `json:"id"`
+	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &created)
 
 	req = httptest.NewRequest(http.MethodGet, "/api/notes?tag=ops&limit=10", nil)

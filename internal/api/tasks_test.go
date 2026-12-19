@@ -65,7 +65,9 @@ func TestTasksListAndCreateAuthAndValidation(t *testing.T) {
 	req.Header.Set("Authorization", "Bearer test-bearer-key")
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
-	var out struct{ Count int `json:"count"` }
+	var out struct {
+		Count int `json:"count"`
+	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &out)
 	if out.Count != 1 {
 		t.Fatalf("count = %d, want 1", out.Count)

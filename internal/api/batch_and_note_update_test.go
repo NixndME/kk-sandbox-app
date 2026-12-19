@@ -19,7 +19,9 @@ func TestBatchTasksAndUpdateNote(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("batch = %d", rec.Code)
 	}
-	var bres struct{ Count int `json:"count"` }
+	var bres struct {
+		Count int `json:"count"`
+	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &bres)
 	if bres.Count != 2 {
 		t.Fatalf("batch count = %d, want 2", bres.Count)

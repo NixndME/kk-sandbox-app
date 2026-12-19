@@ -57,7 +57,9 @@ func TestEndToEndZeroDowntimeSecretRotation(t *testing.T) {
 	if recNew.Code != http.StatusOK {
 		t.Fatalf("new v2 key = %d, want 200", recNew.Code)
 	}
-	var body struct{ Count int `json:"count"` }
+	var body struct {
+		Count int `json:"count"`
+	}
 	_ = json.Unmarshal(recNew.Body.Bytes(), &body)
 	if body.Count != 1 {
 		t.Fatalf("tasks count after rotation = %d, want 1", body.Count)
