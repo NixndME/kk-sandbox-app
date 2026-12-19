@@ -66,6 +66,7 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/stats", s.Auth.Require(http.HandlerFunc(s.handleStats)))
 	mux.Handle("GET /api/priorities", s.Auth.Require(http.HandlerFunc(s.handlePriorities)))
 	mux.Handle("GET /api/ping", s.Auth.Require(http.HandlerFunc(s.handlePing)))
+	mux.Handle("GET /api/tasks/owners", s.Auth.Require(http.HandlerFunc(s.handleTaskOwners)))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
