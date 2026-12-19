@@ -62,13 +62,13 @@ func (c *Config) Reload() error {
 	return nil
 }
 
-func (c *Config) Addr() string { c.mu.RLock(); defer c.mu.RUnlock(); return c.addr }
-func (c *Config) APIKey() string { c.mu.RLock(); defer c.mu.RUnlock(); return c.apiKey }
-func (c *Config) DBPath() string { c.mu.RLock(); defer c.mu.RUnlock(); return c.dbPath }
-func (c *Config) LogLevel() string { c.mu.RLock(); defer c.mu.RUnlock(); return c.logLevel }
-func (c *Config) SetAPIKey(k string) { c.mu.Lock(); c.apiKey = k; c.mu.Unlock() }
-func (c *Config) SetEnvFile(p string) { c.mu.Lock(); c.envFile = p; c.mu.Unlock() }
-func (c *Config) ReloadCount() int64 { return c.reloadCount.Load() }
+func (c *Config) Addr() string         { c.mu.RLock(); defer c.mu.RUnlock(); return c.addr }
+func (c *Config) APIKey() string       { c.mu.RLock(); defer c.mu.RUnlock(); return c.apiKey }
+func (c *Config) DBPath() string       { c.mu.RLock(); defer c.mu.RUnlock(); return c.dbPath }
+func (c *Config) LogLevel() string     { c.mu.RLock(); defer c.mu.RUnlock(); return c.logLevel }
+func (c *Config) SetAPIKey(k string)   { c.mu.Lock(); c.apiKey = k; c.mu.Unlock() }
+func (c *Config) SetEnvFile(p string)  { c.mu.Lock(); c.envFile = p; c.mu.Unlock() }
+func (c *Config) ReloadCount() int64   { return c.reloadCount.Load() }
 func (c *Config) UptimeSeconds() int64 { return int64(time.Since(c.startedAt).Seconds()) }
 
 // KeyFingerprint returns a safe 8-char SHA-256 prefix of the active API key (never the raw secret).
