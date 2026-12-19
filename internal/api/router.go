@@ -56,7 +56,6 @@ func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetTask)))
 	mux.Handle("PUT /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleUpdateTask)))
 	mux.Handle("DELETE /api/tasks/{id}", s.Auth.Require(http.HandlerFunc(s.handleDeleteTask)))
-	mux.Handle("DELETE /api/tasks/completed", s.Auth.Require(http.HandlerFunc(s.handlePurgeCompletedTasks)))
 	mux.Handle("GET /api/notes", s.Auth.Require(http.HandlerFunc(s.handleListNotes)))
 	mux.Handle("POST /api/notes", s.Auth.Require(http.HandlerFunc(s.handleCreateNote)))
 	mux.Handle("GET /api/notes/{id}", s.Auth.Require(http.HandlerFunc(s.handleGetNote)))
