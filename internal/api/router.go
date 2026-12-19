@@ -46,7 +46,7 @@ func (s *Server) Handler() http.Handler {
 		s.Requests.Add(1)
 		mux.ServeHTTP(w, r)
 	})
-	return middleware.SecurityHeaders("")(middleware.RequestLogger(nil)(s.Limiter.Wrap(base)))
+	return middleware.RequestID(middleware.SecurityHeaders("")(middleware.RequestLogger(nil)(s.Limiter.Wrap(base))))
 }
 
 func (s *Server) registerAPIRoutes(mux *http.ServeMux) {
